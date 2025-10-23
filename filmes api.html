@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Busca de Filmes</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background: #f0f0f5;
+    }
+    h1 {
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input, select {
+      padding: 8px;
+      margin-top: 5px;
+      width: 250px;
+      font-size: 16px;
+    }
+    .filme {
+      background: white;
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 6px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+    .filme h3 {
+      margin: 0;
+    }
+    .filme p {
+      margin: 5px 0 0 0;
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <h1>Busca de Filmes</h1>
+
+  <label for="tipo">Escolha o tipo de conteúdo:</label>
+  <select id="tipo">
+    <option value="">Todos</option>
+    <option value="Filme">Filme</option>
+    <option value="Série">Série</option>
+  </select>
+
+  <label for="genero">Escolha o gênero:</label>
+  <select id="genero">
+    <option value="">Todos</option>
+    <option value="Ação">Ação</option>
+    <option value="Comédia">Comédia</option>
+    <option value="Drama">Drama</option>
+    <option value="Ficção">Ficção</option>
+    <option value="Terror">Terror</option>
+  </select>
+
+  <label for="busca">Digite o nome do filme ou série:</label>
+  <input type="text" id="busca" placeholder="Ex: Vingadores: Ultimato" />
+
+  <div id="resultado"></div>
+
+  <script>
+    const filmes = [
+      {nome: "Vingadores: Ultimato", tipo: "Filme", generos: ["Ação", "Ficção"]},
+      {nome: "Friends", tipo: "Série", generos: ["Comédia", "Drama"]},
+      {nome: "O Iluminado", tipo: "Filme", generos: ["Terror", "Drama"]},
+      {nome: "Stranger Things", tipo: "Série", generos: ["Drama", "Ficção", "Terror"]},
+      {nome: "Deadpool", tipo: "Filme", generos: ["Ação", "Comédia"]},
+      {nome: "Breaking Bad", tipo: "Série", generos: ["Drama", "Ação"]},
+    ];
+
+    const resultadoDiv = document.getElementById('resultado');
+    const buscaInput = document.getElementById('busca');
+    const tipoSelect = document.getElementById('tipo');
+    const generoSelect = document.getElementById('genero');
+
+    function filtrarFilmes() {
+      const busca = buscaInput.value.trim().toLowerCase();
+      const tipo = tipoSelect.value;
+      const genero = generoSelect.value;
+
+      let filtrados;
+
+      if(busca === "") {
+        // Mostrar todos filtrados pelo tipo e genero
+        filtrados = filmes.filter(filme => {
+          const tipoMatch = tipo === "" || filme.tipo === tipo;
+          const generoMatch = genero === "" || filme.generos.includes(genero);
+          return tipoMatch && generoMatch;
+        });
+      } else {
+        // Busca exata (case insensitive) no nome + filtro de tipo e gênero
+        filtrados = filmes.filter(filme => {
+          const nomeExato = filme.nome.toLowerCase() === busca;
+          const tipoMatch = tipo === "" || filme.tipo === tipo;
+          const generoMatch = genero === "" || filme.generos.includes(genero);
+          return nomeExato && tipoMatch && generoMatch;
+        });
+      }
+
+      mostrarFilmes(filtrados);
+    }
+
+    function mostrarFilmes(lista) {
+      if(lista.length === 0) {
+        resultadoDiv.innerHTML = "<p>Nenhum filme ou série encontrado.</p>";
+        return;
+      }
+
+      resultadoDiv.innerHTML = "";
+      lista.forEach(filme => {
+        const div = document.createElement('div');
+        div.classList.add('filme');
+        div.innerHTML = `
+          <h3>${filme.nome}</h3>
+          <p><strong>Tipo:</strong> ${filme.tipo}</p>
+          <p><strong>Gêneros:</strong> ${filme.generos.join(", ")}</p>
+        `;
+        resultadoDiv.appendChild(div);
+      });
+    }
+
+    // Eventos para filtrar quando digitar ou mudar seleção
+    buscaInput.addEventListener('input', filtrarFilmes);
+    tipoSelect.addEventListener('change', filtrarFilmes);
+    generoSelect.addEventListener('change', filtrarFilmes);
+
+    // Mostrar todos inicialmente
+    filtrarFilmes();
+  </script>
+</body>
+</html>
